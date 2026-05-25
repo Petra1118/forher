@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>收藏清单</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <nav class="bg-white shadow-sm sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <h1 class="text-xl font-bold text-pink-600">🐱收藏清单</h1>
+        <div id="user-info" class="flex items-center gap-4"></div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div id="auth-section" class="max-w-md mx-auto bg-white rounded-lg shadow p-6">
+      <h2 class="text-2xl font-bold text-center mb-6">登录 / 注册</h2>
+      <form id="auth-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">邮箱</label>
+          <input type="email" id="email" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">密码</label>
+          <input type="password" id="password" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">昵称（注册时填写）</label>
+          <input type="text" id="nickname" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
+        </div>
+        <div class="flex gap-4">
+          <button type="button" id="login-btn" class="flex-1 bg-pink-600 text-white py-2 px-4 rounded-md hover:bg-pink-700">登录</button>
+          <button type="button" id="register-btn" class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-md hover:bg-gray-700">注册</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="app-section" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div class="lg:col-span-1 space-y-6">
+          <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-lg font-bold mb-4">个人信息</h3>
+            <div id="profile-info" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-lg font-bold mb-4">情侣绑定</h3>
+            <div id="partner-info" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3">
+          <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex justify-between items-center mb-6">
+              <h3 class="text-lg font-bold">我的收藏</h3>
+              <button id="add-item-btn" class="bg-pink-600 text-white py-2 px-4 rounded-md hover:bg-pink-700">+ 添加收藏</button>
+            </div>
+
+            <div class="flex gap-2 mb-6 border-b pb-4">
+              <button class="tab-btn active" data-type="all">全部</button>
+              <button class="tab-btn" data-type="food">🍜 馋总</button>
+              <button class="tab-btn" data-type="movie">🎬 movie time</button>
+              <button class="tab-btn" data-type="book">📚 书虫</button>
+            </div>
+
+            <div id="items-list" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="add-item-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg shadow p-6 w-full max-w-md">
+      <h3 class="text-lg font-bold mb-4">添加新收藏</h3>
+      <form id="add-item-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">类型</label>
+          <select id="item-type" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
+            <option value="food">🍜 馋总</option>
+            <option value="movie">🎬 movie time</option>
+            <option value="book">📚 书虫</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">标题</label>
+          <input type="text" id="item-title" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">详细信息</label>
+          <textarea id="item-detail" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500" placeholder="地址、导演、作者等"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">备注/感想</label>
+          <textarea id="item-note" rows="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500"></textarea>
+        </div>
+        <div class="flex gap-4 justify-end">
+          <button type="button" id="close-modal-btn" class="bg-gray-200 text-gray-800 py-2 px-4 rounded-md hover:bg-gray-300">取消</button>
+          <button type="submit" class="bg-pink-600 text-white py-2 px-4 rounded-md hover:bg-pink-700">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

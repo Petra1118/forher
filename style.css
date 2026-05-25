@@ -1,0 +1,19 @@
+.tab-btn {
+  @apply px-4 py-2 rounded-md text-gray-600 hover:bg-gray-100 transition-colors;
+}
+
+.tab-btn.active {
+  @apply bg-pink-100 text-pink-600 font-medium;
+}
+
+.item-card {
+  @apply border rounded-lg p-4 hover:shadow-md transition-shadow;
+}
+
+.item-card.done {
+  @apply bg-gray-50 border-gray-200;
+}
+
+.item-card.done .item-title {
+  @apply line-through text-gray-500;
+}
